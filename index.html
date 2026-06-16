@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>VFIT — Tu Coach Personal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="logo">VF<span>IT</span></div>
+    <div class="nav-item active" data-screen="home"><span>⚡</span>Inicio<span class="nav-dot" style="background:var(--coach)"></span></div>
+    <div class="nav-item" data-screen="nut"><span>🥗</span>Nutrición<span class="nav-dot" style="background:var(--nutr)"></span></div>
+    <div class="nav-item" data-screen="alacena"><span>🗄️</span>Alacena<span class="nav-dot" style="background:var(--nutr)"></span></div>
+    <div class="nav-item" data-screen="gym"><span>🏋️</span>Rutina<span class="nav-dot" style="background:#E5E5E5"></span></div>
+    <div class="nav-item" data-screen="coach"><span>💬</span>Coach IA<span class="nav-dot" style="background:var(--coach)"></span></div>
+    <div class="sidebar-footer">
+      <div class="profile-chip">
+        <div class="avatar">V</div>
+        <div>
+          <div style="font-size:12px;font-weight:500">Valentino</div>
+          <div style="font-size:10px;color:var(--t2)">66 kg · 12% BF</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Inicio</div>
+      <div class="topbar-day" id="today-label">—</div>
+    </div>
+
+    <div class="content">
+
+      <!-- HOME -->
+      <div id="screen-home" class="screen active">
+        <div class="coach-area fade-in">
+          <div class="coach-icon" id="coach-icon">
+            <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+            <div class="eq-bar"></div><div class="eq-bar"></div>
+          </div>
+          <div style="flex:1">
+            <div class="coach-label">Coach IA</div>
+            <div class="coach-text" id="coach-text">Cargando...</div>
+          </div>
+        </div>
+
+        <div class="macro-section fade-in">
+          <div class="sec-title">Macros del día</div>
+          <div class="macro-grid">
+            <div class="macro-card">
+              <div class="ring-wrap"><svg viewBox="0 0 60 60" width="60" height="60"><circle class="ring-bg" cx="30" cy="30" r="26"/><circle class="ring-fill" id="ring-kcal" cx="30" cy="30" r="26" stroke="#3B82F6" stroke-dasharray="163.4" stroke-dashoffset="163.4"/></svg><div class="ring-val"><span id="val-kcal">0</span><span class="ring-unit">kcal</span></div></div>
+              <div class="macro-name">Calorías</div>
+            </div>
+            <div class="macro-card">
+              <div class="ring-wrap"><svg viewBox="0 0 60 60" width="60" height="60"><circle class="ring-bg" cx="30" cy="30" r="26"/><circle class="ring-fill" id="ring-p" cx="30" cy="30" r="26" stroke="#10B981" stroke-dasharray="163.4" stroke-dashoffset="163.4"/></svg><div class="ring-val"><span id="val-p">0</span><span class="ring-unit">/145g</span></div></div>
+              <div class="macro-name">Proteínas</div>
+            </div>
+            <div class="macro-card">
+              <div class="ring-wrap"><svg viewBox="0 0 60 60" width="60" height="60"><circle class="ring-bg" cx="30" cy="30" r="26"/><circle class="ring-fill" id="ring-c" cx="30" cy="30" r="26" stroke="#F59E0B" stroke-dasharray="163.4" stroke-dashoffset="163.4"/></svg><div class="ring-val"><span id="val-c">0</span><span class="ring-unit">/410g</span></div></div>
+              <div class="macro-name">Carbos</div>
+            </div>
+            <div class="macro-card">
+              <div class="ring-wrap"><svg viewBox="0 0 60 60" width="60" height="60"><circle class="ring-bg" cx="30" cy="30" r="26"/><circle class="ring-fill" id="ring-g" cx="30" cy="30" r="26" stroke="#A78BFA" stroke-dasharray="163.4" stroke-dashoffset="163.4"/></svg><div class="ring-val"><span id="val-g">0</span><span class="ring-unit">/75g</span></div></div>
+              <div class="macro-name">Grasas</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-title">Acciones rápidas</div>
+          <div class="quick-grid">
+            <button class="quick-btn" data-omni="Comí "><span class="quick-icon">🍽️</span><span class="quick-label">Registrar comida</span><span class="quick-sub">Decile qué comiste</span></button>
+            <button class="quick-btn" data-screen="gym"><span class="quick-icon">💪</span><span class="quick-label">Rutina de hoy</span><span class="quick-sub" id="qsub-gym">—</span></button>
+            <button class="quick-btn" data-omni="¿Qué como ahora? "><span class="quick-icon">🤔</span><span class="quick-label">¿Qué como?</span><span class="quick-sub">Coach te sugiere</span></button>
+            <button class="quick-btn" data-screen="nut"><span class="quick-icon">📊</span><span class="quick-label">Plan nutricional</span><span class="quick-sub">Armar el día</span></button>
+            <button class="quick-btn" data-omni="Armame el menú de hoy "><span class="quick-icon">🤖</span><span class="quick-label">Coach arma el menú</span><span class="quick-sub">Automático</span></button>
+            <button class="quick-btn" data-screen="alacena"><span class="quick-icon">🗄️</span><span class="quick-label">Mi alacena</span><span class="quick-sub">Actualizar stock</span></button>
+          </div>
+        </div>
+
+        <div class="workout-card fade-in">
+          <div class="workout-header">
+            <div style="font-family:var(--fd);font-size:15px;font-weight:700" id="today-workout-title">—</div>
+            <span class="tag tag-gym" id="today-workout-tag">—</span>
+          </div>
+          <div id="today-ex-preview"></div>
+        </div>
+      </div>
+
+      <!-- NUTRICIÓN -->
+      <div id="screen-nut" class="screen">
+        <div class="nut-config">
+          <div class="cfg-row"><span class="cfg-label">Ingestas hoy</span><div class="cfg-chips" id="chips-ingestas"></div></div>
+          <div class="cfg-row"><span class="cfg-label">Tipo</span><div class="cfg-chips"><span class="chip" data-cfg="dulce">Dulce</span><span class="chip" data-cfg="salado">Salado</span><span class="chip" data-cfg="agridulce">Agridulce</span></div></div>
+          <div class="cfg-row"><span class="cfg-label">Prioridad</span><div class="cfg-chips"><span class="chip" data-cfg="carb">Carbos</span><span class="chip" data-cfg="prot">Proteína</span><span class="chip" data-cfg="veg">Vegetales</span><span class="chip" data-cfg="eq">Equilibrado</span></div></div>
+          <div class="cfg-row"><span class="cfg-label">Peso</span><div class="cfg-chips"><span class="chip" data-cfg="liviana">Liviana</span><span class="chip" data-cfg="cargada">Cargada</span></div></div>
+        </div>
+        <div class="meal-slots" id="meal-slots"></div>
+      </div>
+
+      <!-- ALACENA -->
+      <div id="screen-alacena" class="screen">
+        <div style="font-size:13px;color:var(--t2);margin-bottom:4px">Tildá lo que tenés ahora. Las opciones con tus ingredientes aparecen primero.</div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+          <button class="chip on green" id="btn-stock-all">Marcar todo</button>
+          <button class="chip" id="btn-stock-none">Limpiar todo</button>
+        </div>
+        <div class="sec-title">Proteínas</div><div class="alacena-grid" id="alac-prot" style="margin-bottom:16px"></div>
+        <div class="sec-title">Carbohidratos</div><div class="alacena-grid" id="alac-carb" style="margin-bottom:16px"></div>
+        <div class="sec-title">Grasas &amp; Otros</div><div class="alacena-grid" id="alac-otros"></div>
+      </div>
+
+      <!-- RUTINA -->
+      <div id="screen-gym" class="screen">
+        <div><div class="sec-title">Semana</div><div class="week-strip" id="week-strip"></div></div>
+
+        <div class="gym-container">
+          <!-- Mapa anatómico -->
+          <div class="anatomy-wrap">
+            <div class="sec-title">Directorio anatómico</div>
+            <div class="anatomy-svg-box" id="anatomy-svg-box"></div>
+            <div class="anatomy-info" id="anatomy-info">
+              <div class="anatomy-info-placeholder">Tocá un grupo muscular para ver ejercicios de la biblioteca.</div>
+            </div>
+          </div>
+
+          <!-- Ejercicios del día -->
+          <div class="day-exercises" id="day-exercises"></div>
+        </div>
+      </div>
+
+      <!-- COACH -->
+      <div id="screen-coach" class="screen">
+        <div style="font-size:13px;color:var(--t2)">Preguntame sobre tu plan, rutina, macros, o lo que sea.</div>
+        <div id="full-chat" style="display:flex;flex-direction:column;gap:0;min-height:200px"></div>
+      </div>
+
+    </div><!-- /content -->
+
+    <!-- OMNIBAR -->
+    <div class="omnibar-wrap">
+      <div class="omnibar">
+        <input class="omnibar-input" id="omnibar-input" placeholder="Escribí lo que comiste, preguntá al coach, o pedile el menú del día..."/>
+        <button class="omnibar-send" id="omnibar-send">↑</button>
+      </div>
+      <div class="omnibar-hint">Ej: "Comí 3 huevos y avena" · "Armame el menú de hoy con 5 comidas, cargado en carbos"</div>
+    </div>
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <div class="mob-tab active" data-screen="home"><span class="mob-tab-icon">⚡</span>Inicio</div>
+    <div class="mob-tab" data-screen="nut"><span class="mob-tab-icon">🥗</span>Nutrición</div>
+    <div class="mob-tab" data-screen="alacena"><span class="mob-tab-icon">🗄️</span>Alacena</div>
+    <div class="mob-tab" data-screen="gym"><span class="mob-tab-icon">🏋️</span>Rutina</div>
+    <div class="mob-tab" data-screen="coach"><span class="mob-tab-icon">💬</span>Coach</div>
+  </div>
+</nav>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
