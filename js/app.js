@@ -3,7 +3,7 @@
  * Importa módulos, inicializa la app y maneja los event listeners principales.
  */
 
-import { state, FOOD_DB, ALACENA_ITEMS, DAYS_DATA, ANATOMY_MAP, EXERCISE_LIBRARY } from './data.js';
+import { state, FOOD_DB, ALACENA_ITEMS, DAYS_DATA } from './data.js';
 import { askCoach, calculateFoodMacros, isProgressQuery } from './apiCoach.js';
 import {
   navigateTo, renderTodayLabel, renderIngestaChips,
@@ -12,7 +12,7 @@ import {
   addChatMessage, prefillOmnibar,
   setCoachState, setCoachText, updateRings,
   showSaveSessionMessage,
-  renderAnatomyMap, updateAnatomyInfo, setMuscleSelectCallback
+  renderAnatomyMap, updateAnatomyInfo,
 } from './ui.js';
 
 // ══════════════════════════════════════════════════════════
@@ -26,8 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderWeekStrip(handleDaySelect);
   renderDayDetail(state.activeDay);
   renderTodayPreview(() => navigateTo('gym'));
-  renderAnatomyMap();
-  setMuscleSelectCallback(handleMuscleSelect);
+  renderAnatomyMap(handleMuscleSelect);
   refreshNutrition();
   bindEventListeners();
   showWelcomeMessage();
@@ -37,25 +36,35 @@ document.addEventListener('DOMContentLoaded', () => {
 // EVENT LISTENERS
 // ══════════════════════════════════════════════════════════
 function bindEventListeners() {
-  document.getElementById('omnibar-send')?.addEventListener('click', handleOmnibar);
-  document.getElementById('omnibar-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') handleOmnibar(); });
+  // ── Omnibar: enviar con botón ──
+  document.getElementById('omnibar-send')
+    ?.addEventListener('click', handleOmnibar);
 
+  // ── Omnibar: enviar con Enter ──
+  document.getElementById('omnibar-input')
+    ?.addEventListener('keydown', e => { if (e.key === 'Enter') handleOmnibar(); });
+
+  // ── Navegación sidebar (data-screen) ──
   document.querySelectorAll('.sidebar .nav-item[data-screen]').forEach(el => {
     el.addEventListener('click', () => navigateTo(el.dataset.screen));
   });
 
+  // ── Navegación mobile (data-screen) ──
   document.querySelectorAll('.mob-tab[data-screen]').forEach(el => {
     el.addEventListener('click', () => navigateTo(el.dataset.screen));
   });
 
+  // ── Quick buttons: data-screen ──
   document.querySelectorAll('.quick-btn[data-screen]').forEach(el => {
     el.addEventListener('click', () => navigateTo(el.dataset.screen));
   });
 
+  // ── Quick buttons: data-omni (prefill omnibar) ──
   document.querySelectorAll('.quick-btn[data-omni]').forEach(el => {
     el.addEventListener('click', () => prefillOmnibar(el.dataset.omni));
   });
 
+  // ── Filtros de nutrición (data-cfg) ──
   document.querySelectorAll('[data-cfg]').forEach(el => {
     el.addEventListener('click', () => {
       const key = el.dataset.cfg;
@@ -65,16 +74,26 @@ function bindEventListeners() {
     });
   });
 
-  document.getElementById('btn-stock-all')?.addEventListener('click', () => stockAll(true));
-  document.getElementById('btn-stock-none')?.addEventListener('click', () => stockAll(false));
+  // ── Alacena: marcar/limpiar todo ──
+  document.getElementById('btn-stock-all')
+    ?.addEventListener('click', () => stockAll(true));
+  document.getElementById('btn-stock-none')
+    ?.addEventListener('click', () => stockAll(false));
 
-  document.getElementById('day-exercises')?.addEventListener('input', handleExerciseInputChange);
-  document.getElementById('day-exercises')?.addEventListener('click', handleDayExercisesClick);
+  // ── Rutina: inputs de tracking (series/reps/kg) y guardar sesión ──
+  // Usamos delegación de eventos en el contenedor porque los inputs
+  // se re-renderizan cada vez que se cambia de día.
+  document.getElementById('day-exercises')
+    ?.addEventListener('input', handleExerciseInputChange);
+  document.getElementById('day-exercises')
+    ?.addEventListener('click', handleDayExercisesClick);
 }
 
 // ══════════════════════════════════════════════════════════
 // HANDLERS
 // ══════════════════════════════════════════════════════════
+
+// ── Omnibar ───────────────────────────────────────────────
 async function handleOmnibar() {
   const inp = document.getElementById('omnibar-input');
   const msg = inp?.value.trim();
@@ -89,6 +108,7 @@ async function handleOmnibar() {
   }
 }
 
+// ── Registro de comida ────────────────────────────────────
 async function handleFoodLog(msg) {
   setCoachState('thinking');
   setCoachText('Calculando macros...', true);
@@ -111,12 +131,14 @@ async function handleFoodLog(msg) {
   }
 }
 
+// ── Mensaje al coach ──────────────────────────────────────
 async function handleCoachMessage(msg) {
   setCoachState('thinking');
   setCoachText('Pensando...', true);
   addChatMessage('user', msg);
   navigateTo('coach');
   try {
+    // Si pregunta por progreso/stats, adjuntamos el historial de entrenamientos
     const history = isProgressQuery(msg) ? state.workoutHistory : null;
     const result = await askCoach(msg, history);
     if (result.type === 'menu') {
@@ -137,6 +159,7 @@ async function handleCoachMessage(msg) {
   }
 }
 
+// ── Aplicar menú del coach ────────────────────────────────
 function applyMenuFromCoach(payload) {
   state.selMeals = {};
   Object.entries(payload.slots).forEach(([slot, foodId]) => {
@@ -147,6 +170,7 @@ function applyMenuFromCoach(payload) {
   navigateTo('nut');
 }
 
+// ── Seleccionar comida en un slot ─────────────────────────
 function handleFoodSelect(slotId, foodId) {
   if (state.selMeals[slotId] === foodId) {
     delete state.selMeals[slotId];
@@ -155,9 +179,11 @@ function handleFoodSelect(slotId, foodId) {
   }
   recalcMacros();
   refreshNutrition();
+  // Mantener el panel abierto después de seleccionar
   setTimeout(() => keepSlotOpen(slotId), 10);
 }
 
+// ── Toggle alacena ────────────────────────────────────────
 function handleStockToggle(item) {
   state.stock.has(item) ? state.stock.delete(item) : state.stock.add(item);
   renderAlacena(handleStockToggle);
@@ -171,55 +197,35 @@ function stockAll(on) {
   refreshNutrition();
 }
 
+// ── Seleccionar día de rutina ─────────────────────────────
 function handleDaySelect(dayIndex) {
   state.activeDay = dayIndex;
   renderDayDetail(dayIndex);
   renderTodayPreview(() => navigateTo('gym'));
 }
 
-// ── Directorio anatómico: FILTRADO EN TIEMPO REAL ────────────
+// ── Directorio anatómico: selección de músculo ────────────
+// El mapa anatómico es independiente de la rutina del día: al tocar
+// un músculo se muestra la biblioteca de ejercicios de ESE músculo
+// (renderAnatomyMap/updateAnatomyInfo ya manejan el panel lateral).
+// Si en el futuro se agrega "Agregar a mi rutina" (Iteración B),
+// la lógica de inserción se conecta acá.
 function handleMuscleSelect(muscleKey) {
-  const dayIdx = state.activeDay;
-  
-  if (!muscleKey) {
-    renderDayDetail(dayIdx);
-    return;
-  }
-
-  const targetMuscleData = ANATOMY_MAP[muscleKey];
-  if (!targetMuscleData) return;
-
-  const wrapper = document.getElementById('day-exercises');
-  if (!wrapper) return;
-
-  renderDayDetail(dayIdx); 
-  
-  const exItems = wrapper.querySelectorAll('.ex-item');
-  exItems.forEach((item, idx) => {
-    const exName = DAYS_DATA[dayIdx].exs[idx].n;
-    
-    const matches = targetMuscleData.exercises.some(exId => {
-      return EXERCISE_LIBRARY[exId]?.name.toLowerCase() === exName.toLowerCase();
-    });
-
-    if (!matches) {
-      item.style.display = 'none';
-    }
-  });
-
-  const headerTitle = wrapper.querySelector('.day-ex-title');
-  if (headerTitle) {
-    headerTitle.innerHTML += ` <span style="font-size:11px; color:var(--coach); font-family:var(--fb); font-weight:400;">(Filtrado por ${targetMuscleData.name})</span>`;
-  }
+  // Por ahora no se filtra #day-exercises — el panel de info
+  // del mapa anatómico se actualiza solo dentro de ui.js.
+  // Punto de extensión para Iteración B/C.
 }
 
+// ── Tracking: actualizar state al tipear en un input ──────
+// Delegación de eventos: captura cualquier input dentro de
+// #day-exercises que tenga data-day, data-ex y data-field.
 function handleExerciseInputChange(e) {
   const target = e.target;
   if (!target.classList.contains('ex-input')) return;
 
   const dayIdx  = Number(target.dataset.day);
   const exIdx   = Number(target.dataset.ex);
-  const field   = target.dataset.field;
+  const field   = target.dataset.field; // 'current_s' | 'current_r' | 'current_w'
   const value   = target.value === '' ? 0 : Number(target.value);
 
   const exercise = DAYS_DATA[dayIdx]?.exs?.[exIdx];
@@ -228,15 +234,20 @@ function handleExerciseInputChange(e) {
   exercise[field] = value;
 }
 
+// ── Tracking: click en el botón "Guardar Sesión" ──────────
 function handleDayExercisesClick(e) {
   if (e.target.id !== 'btn-save-session') return;
   saveWorkoutSession();
 }
 
+// ── Guardar la sesión actual en state.workoutHistory ──────
 function saveWorkoutSession() {
   const dayIdx = state.activeDay;
   const day    = DAYS_DATA[dayIdx];
 
+  // Solo guardamos ejercicios de fuerza (no cardio) que tengan
+  // al menos reps o peso registrado, para no llenar el historial
+  // de entradas vacías.
   const exercises = day.exs
     .filter(ex => !ex.isCardio)
     .filter(ex => ex.current_r > 0 || ex.current_w > 0)
@@ -254,7 +265,7 @@ function saveWorkoutSession() {
   }
 
   const today = new Date();
-  const isoDate = today.toISOString().slice(0, 10);
+  const isoDate = today.toISOString().slice(0, 10); // YYYY-MM-DD
 
   state.workoutHistory.push({
     date: isoDate,
@@ -263,8 +274,10 @@ function saveWorkoutSession() {
     exercises,
   });
 
+  // Persistir en localStorage — memoria permanente sin backend
   saveWorkoutHistoryToStorage();
 
+  // Limpiar los inputs (current_r y current_w) del día actual
   day.exs.forEach(ex => {
     if (!ex.isCardio) {
       ex.current_r = 0;
@@ -279,8 +292,12 @@ function saveWorkoutSession() {
 // ══════════════════════════════════════════════════════════
 // HELPERS
 // ══════════════════════════════════════════════════════════
+
+// ── PERSISTENCIA: workoutHistory en localStorage ──────────
 const HISTORY_KEY = 'vfit_history';
 
+// Guarda el historial completo en el disco del navegador (localStorage).
+// Se llama cada vez que se guarda una sesión nueva.
 function saveWorkoutHistoryToStorage() {
   try {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(state.workoutHistory));
@@ -289,6 +306,8 @@ function saveWorkoutHistoryToStorage() {
   }
 }
 
+// Carga el historial guardado (si existe) al iniciar la app.
+// Si el JSON está corrupto o no hay nada guardado, arranca vacío.
 function loadWorkoutHistory() {
   try {
     const saved = localStorage.getItem(HISTORY_KEY);
